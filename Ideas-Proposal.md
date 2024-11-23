@@ -83,4 +83,40 @@ type Vec3 = class {
         return Vec3(self.x + v.x, self.y + v.y, self.z + v.z)
     }
 }
+```
 
+Or an even more elegant solution to be:
+
+```tc
+type Vec3 = class {
+    /// ...
+    fn add | + (v: Vec3) -> Vec3 {
+        return Vec3(self.x + v.x, self.y + v.y, self.z + v.z)
+    }
+
+    fn sub | - (v: Vec3) -> Vec3 {
+        return Vec3(self.x - v.x, self.y - v.y, self.z - v.z)
+    }
+
+    fn mul | * (v: Vec3) -> Vec3 {
+        return Vec3(self.x * v.x, self.y * v.y, self.z * v.z)
+    }
+
+    // this doesn't look to pretty!
+    fn binOr | | ((v: Vec3) -> Vec3 { .. }
+
+    // either does this
+    fn binOr | || ((v: Vec3) -> Vec3 { .. }
+
+    // hmm
+    fn get | [] ((v: Vec3) -> f32 { .. }
+
+    // hmm
+    fn set | []= ((v: Vec3) -> Vec3 { .. }
+
+    // hmm
+    fn rshift | >> ((v: Vec3) -> Vec3 { .. }
+}
+```
+
+But the parser/checker will need to be rewritten.

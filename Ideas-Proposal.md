@@ -12,3 +12,75 @@ This can be easily on the VM side, each store a bitmap of `null` values and its 
 There is a special instruction for that in the VM anyway `mv_reg_null` which could be used.
 
 The real question is, does it make sense? It will certainly make error management easier for things like popping an empty array.
+
+## Define methods in classes/interfaces that exhibits same behavior
+It is often the case that when overloading operators on classes, we implement the same method twice but with different names:
+
+```tc
+type Vec3 = class {
+    let x: f32
+    let y: f32
+    let z: f32
+
+    fn init(x: f32, y: f32, z: f32) {
+        self.x = x
+        self.y = y
+        self.z = z
+    }
+
+    fn __add__(v: Vec3) -> Vec3 {
+        return Vec3(self.x + v.x, self.y + v.y, self.z + v.z)
+    }
+
+    fn add(v: Vec3) -> Vec3 {
+        return Vec3(self.x + v.x, self.y + v.y, self.z + v.z)
+    }
+}
+```
+
+This gives developer to options either `v3 = v1 + v2` or `v3 = v1.add(v2)`.
+
+The **proposed solution** is to allow users to enter more than just one name within a function declaration.
+
+```tc
+type Vec3 = class {
+    let x: f32
+    let y: f32
+    let z: f32
+
+    fn init(x: f32, y: f32, z: f32) {
+        self.x = x
+        self.y = y
+        self.z = z
+    }
+
+    fn __add__, add (v: Vec3) -> Vec3 {
+        return Vec3(self.x + v.x, self.y + v.y, self.z + v.z)
+    }
+}
+```
+
+Having this format might allow the compiler to reduce duplicated method and generate only one call for both. (not significant benefit but might be worth)
+
+Also the syntax is up for debate:
+
+```tc
+type Vec3 = class {
+    /// ...
+    fn __add__, add (v: Vec3) -> Vec3 {
+        return Vec3(self.x + v.x, self.y + v.y, self.z + v.z)
+    }
+
+    fn __add__|add (v: Vec3) -> Vec3 {
+        return Vec3(self.x + v.x, self.y + v.y, self.z + v.z)
+    }
+
+    fn __add__ = add (v: Vec3) -> Vec3 {
+        return Vec3(self.x + v.x, self.y + v.y, self.z + v.z)
+    }
+
+    fn __add__ or add (v: Vec3) -> Vec3 {
+        return Vec3(self.x + v.x, self.y + v.y, self.z + v.z)
+    }
+}
+
